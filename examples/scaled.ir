@@ -1,0 +1,7 @@
+# width(w) = w + (2 * 3): the product folds to 6, the add keeps its parameter.
+func width 1
+%1 = const 2
+%2 = const 3
+%3 = mul %1 %2
+%4 = add %0 %3
+ret %4
