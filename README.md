@@ -82,6 +82,16 @@ prints it before and after the pass, and reports how many nodes folded:
 The driver prints the IR to stdout and exits non-zero on malformed input, which
 makes it usable straight from a script.
 
+`--stats` additionally tallies what folded, per opcode, on stderr:
+
+```
+./constfold --stats examples/scaled.ir
+# folded 1 node(s)
+# folded by opcode:
+#   mul: 1
+#   total: 1
+```
+
 ## Tests
 
 ```
