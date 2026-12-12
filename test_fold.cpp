@@ -5,6 +5,7 @@
 #include <string>
 
 #include "fold.h"
+#include "stats.h"
 
 namespace {
 
@@ -34,9 +35,12 @@ foldir::Function chain() {
 int main() {
   {
     foldir::Function fn = chain();
-    std::size_t folded = foldir::fold_constants(fn);
+    foldir::FoldStats stats;
+    std::size_t folded = foldir::fold_constants(fn, &stats);
     check(folded == 3, "every binary in the chain folds once");
     check(*fn.const_of(fn.ret) == 13, "ret folds to 13");
+    check(stats.total() == 3, "stats total matches the return value");
+    check(stats.by_op[static_cast<std::size_t>(foldir::Op::Mul)] == 1, "mul counted once");
     check(foldir::fold_constants(fn) == 0, "second run is a no-op");
   }
   {
