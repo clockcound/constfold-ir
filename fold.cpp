@@ -37,7 +37,7 @@ bool evaluate(Op op, std::int64_t lhs, std::int64_t rhs, std::int64_t& result) {
 
 }  // namespace
 
-std::size_t fold_constants(Function& fn) {
+std::size_t fold_constants(Function& fn, FoldStats* stats) {
   std::size_t folded = 0;
   bool progress = true;
   while (progress) {
@@ -49,6 +49,7 @@ std::size_t fold_constants(Function& fn) {
       if (lhs == nullptr || rhs == nullptr) continue;
       std::int64_t result = 0;
       if (!evaluate(v.op, *lhs, *rhs, result)) continue;
+      if (stats != nullptr) stats->record(v.op);
       v.op = Op::Const;
       v.imm = result;
       v.lhs = kNone;

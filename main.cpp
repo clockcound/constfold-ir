@@ -7,6 +7,7 @@
 #include <string>
 
 #include "fold.h"
+#include "stats.h"
 
 namespace {
 
@@ -89,10 +90,23 @@ foldir::Function demo() {
 
 int main(int argc, char** argv) {
   try {
+    bool want_stats = false;
+    const char* input = nullptr;
+    for (int i = 1; i < argc; ++i) {
+      std::string flag = argv[i];
+      if (flag == "--stats") {
+        want_stats = true;
+      } else if (input == nullptr) {
+        input = argv[i];
+      } else {
+        throw std::runtime_error("unexpected argument: " + flag);
+      }
+    }
+
     foldir::Function fn;
-    if (argc > 1) {
-      std::ifstream file(argv[1]);
-      if (!file) throw std::runtime_error(std::string("cannot open ") + argv[1]);
+    if (input != nullptr) {
+      std::ifstream file(input);
+      if (!file) throw std::runtime_error(std::string("cannot open ") + input);
       fn = parse(file);
     } else {
       fn = demo();
@@ -100,10 +114,15 @@ int main(int argc, char** argv) {
 
     std::cout << "before:\n";
     foldir::dump(fn, std::cout);
-    std::size_t folded = foldir::fold_constants(fn);
+    foldir::FoldStats stats;
+    std::size_t folded = foldir::fold_constants(fn, want_stats ? &stats : nullptr);
     std::cout << "after:\n";
     foldir::dump(fn, std::cout);
     std::cout << "folded " << folded << " node(s)\n";
+    if (want_stats) {
+      std::cerr << "folded by opcode:\n";
+      stats.report(std::cerr);
+    }
     return 0;
   } catch (const std::exception& e) {
     std::cerr << "error: " << e.what() << '\n';
