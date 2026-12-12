@@ -5,8 +5,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(fold fold.cpp)
-target_include_directories(fold PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+add_library(fold fold.cpp stats/stats.cpp)
+target_include_directories(fold PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/stats)
 target_compile_options(fold PRIVATE -Wall -Wextra)
 
 add_executable(constfold main.cpp)
